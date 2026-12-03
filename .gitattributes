@@ -1,0 +1,10 @@
+# Normalize line endings: text files are stored with LF in the repository;
+# the working tree follows each machine's core.autocrlf setting.
+* text=auto
+
+# Shell scripts run under sh and must keep LF on every platform.
+*.sh text eol=lf
+
+# Windows batch files must keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
