@@ -70,7 +70,7 @@ public class PackageBuilderTests : IDisposable
         string source = Path.Combine(_workDir, "src");
         Directory.CreateDirectory(Path.Combine(source, "Bin"));
         File.WriteAllText(Path.Combine(source, "Bin", "Custom.dll"), "binary");
-        string devDir = Path.Combine(source, @"FrontendSources\screen\src\development\screens\LS\LSPT1010");
+        string devDir = Path.Combine(source, "FrontendSources", "screen", "src", "development", "screens", "LS", "LSPT1010");
         Directory.CreateDirectory(devDir);
         File.WriteAllText(Path.Combine(devDir, "LSPT1010.ts"), "export {};");
 
@@ -91,6 +91,35 @@ public class PackageBuilderTests : IDisposable
         Assert.NotNull(perTenant);
         Assert.Equal(@"screens\LS\LSPT1010\LSPT1010.ts", perTenant.GetAttribute("AppRelativePath"));
         Assert.Equal("LSPT1010", perTenant.GetAttribute("ScreenId"));
+    }
+
+    [Fact]
+    public void DeclaredFile_KeepsItsAttributes()
+    {
+        string source = Path.Combine(_workDir, "declared");
+        Directory.CreateDirectory(Path.Combine(source, "_project"));
+        Directory.CreateDirectory(Path.Combine(source, "Bin"));
+        File.WriteAllText(Path.Combine(source, "Bin", "Custom.dll"), "binary");
+        File.WriteAllText(Path.Combine(source, "_project", "File.xml"),
+            @"<File AppRelativePath=""Bin\Custom.dll"" SystemFile=""True"" />");
+
+        var root = ReadProjectXml(BuildToZip(source)).DocumentElement;
+
+        var file = Assert.Single(root.ChildNodes.OfType<XmlElement>());
+        Assert.Equal(@"Bin\Custom.dll", file.GetAttribute("AppRelativePath"));
+        Assert.Equal("True", file.GetAttribute("SystemFile"));
+    }
+
+    [Fact]
+    public void TrailingSeparatorOnTheSourceFolder_IsIgnored()
+    {
+        string source = Path.Combine(_workDir, "trailing");
+        Directory.CreateDirectory(source);
+        File.WriteAllText(Path.Combine(source, "a.txt"), "a");
+
+        var root = ReadProjectXml(BuildToZip(source + Path.DirectorySeparatorChar)).DocumentElement;
+
+        Assert.Equal("a.txt", ((XmlElement)root.SelectSingleNode("File")).GetAttribute("AppRelativePath"));
     }
 
     [Fact]
