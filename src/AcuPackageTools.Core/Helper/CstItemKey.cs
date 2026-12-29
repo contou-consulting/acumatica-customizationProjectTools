@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Xml;
 
@@ -120,7 +119,9 @@ namespace AcuPackageTools.Helper
         public static string TryParseScreenId(string path)
         {
             if (path == null) return null;
-            if (Path.GetFileName(path).Length >= 9)
+            // Not System.IO.Path: off Windows it does not split on backslashes.
+            int fileNameStart = path.LastIndexOfAny(PathSeparators) + 1;
+            if (path.Length - fileNameStart >= 9)
             {
                 string prefix = path.Substring(0, 8);
                 char c = path[8];
@@ -129,8 +130,8 @@ namespace AcuPackageTools.Helper
                     return prefix.ToUpperInvariant();
                 }
             }
-            return Path.GetDirectoryName(path)
-                ?.Split(PathSeparators, StringSplitOptions.RemoveEmptyEntries)
+            return path.Substring(0, fileNameStart)
+                .Split(PathSeparators, StringSplitOptions.RemoveEmptyEntries)
                 .LastOrDefault(p => p.Length == 8 && p.All(char.IsLetterOrDigit))
                 ?.ToUpperInvariant();
         }

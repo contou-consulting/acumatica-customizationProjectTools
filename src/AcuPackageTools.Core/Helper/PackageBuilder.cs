@@ -33,7 +33,7 @@ namespace AcuPackageTools.Helper
                                                      string productVersion,
                                                      Action<string> writeVerbose = null)
         {
-            customizationPath = Path.GetFullPath(customizationPath).TrimEnd('\\');
+            customizationPath = Path.GetFullPath(customizationPath).TrimEnd('\\', '/');
             string projectXmlPath = Path.Combine(customizationPath, "project.xml");
             string projectDir = Path.Combine(customizationPath, "_project");
 
@@ -95,7 +95,8 @@ namespace AcuPackageTools.Helper
                 if (string.Equals(fullPath, projectXmlPath, StringComparison.OrdinalIgnoreCase)) continue;
                 if (fullPath.StartsWith(projectDir, StringComparison.InvariantCultureIgnoreCase)) continue;
 
-                string rel = fullPath.Substring(customizationPath.Length + 1);
+                // Acumatica paths use backslashes whatever OS builds the package.
+                string rel = fullPath.Substring(customizationPath.Length + 1).Replace('/', '\\');
                 writeVerbose?.Invoke($"Adding {rel} to customization project...");
 
                 PackageItem item;

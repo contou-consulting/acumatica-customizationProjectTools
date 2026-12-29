@@ -72,6 +72,7 @@ public class CstItemKeyTests
     [InlineData("lspt1010.ts", "LSPT1010")]
     [InlineData("LSPT1010_extensions.ts", "LSPT1010")]
     [InlineData(@"screens\LS\LSPT1010\LSPT1010.ts", "LSPT1010")]
+    [InlineData("screens/LS/LSPT1010/LSPT1010.ts", "LSPT1010")]
     [InlineData("abc.ts", null)]
     [InlineData(null, null)]
     public void TryParseScreenId_Cases(string path, string expected)
